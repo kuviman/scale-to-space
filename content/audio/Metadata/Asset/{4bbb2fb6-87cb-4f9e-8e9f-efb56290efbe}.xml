@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="EncodableAsset" id="{4bbb2fb6-87cb-4f9e-8e9f-efb56290efbe}">
+		<property name="assetPath">
+			<value>level/materials/grass/</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{ab19bb8c-64b0-490c-90b7-0745a9710db3}</destination>
+		</relationship>
+	</object>
+</objects>
