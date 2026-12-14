@@ -6,6 +6,7 @@
     nixpkgs-25-11.url = "github:NixOS/nixpkgs/nixos-25.11";
     kast-lsp.url = "git+https://github.com/kast-lang/kast?ref=self-host&submodules=1";
     geng.url = "git+https://github.com/kast-lang/geng?submodules=1";
+    geng.inputs.nixpkgs.follows = "nixpkgs";
     # geng.url = "git+file:///home/kuviman/projects/kast-lang/geng?submodules=1";
     flake-utils.url = "github:numtide/flake-utils";
     nix-filter.url = "github:numtide/nix-filter";
@@ -162,6 +163,7 @@
               '';
 
               FMOD_KS_PATH = "${fmod-ks.default}";
+              LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath fmod-ks.default.runtimeLibs;
               inherit SERVER_ADDRESS;
             };
       });

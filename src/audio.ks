@@ -20,7 +20,26 @@ const init = () -> Audio => (
     { .sys }
 );
 
-const update = (audio :: Audio) => (
+const update = (audio :: Audio, camera :: geng.Camera, velocity :: Vec3) => (
+    let rotation = Mat4.rotate_z(Angle.sub(camera.rotation, Angle.from_degrees(90)))
+        |> Mat4.mul_mat(Mat4.rotate_x(Angle.sub(Angle.from_degrees(90), camera.attack)));
+
+    let dir = (v :: Vec3) -> Vec3 => Mat4.mul_vec(rotation, { ...v, 0 }) |> Vec4.xyz;
+
+    let { px, py, pz } = Vec3.add(camera.position, dir({ 0, 0, camera.distance }));
+    let { vx, vy, vz } = velocity;
+    let { fx, fy, fz } = dir({ 0, 0, -1 });
+    let { ux, uy, uz } = dir({ 0, 1, 0 });
+
+    # kinda ugly fixing later when adding multiple listeners
+    fmod.system.set_listener(
+        audio.sys,
+        { px, py, pz }, # pos
+        { vx, vy, vz }, # vel
+        { fx, fy, fz }, # forward
+        { ux, uy, uz }, # up
+    );
+
     fmod.system.update(audio.sys)
 );
 
@@ -28,12 +47,23 @@ const update = (audio :: Audio) => (
 const sfx = (
     module:
 
-    const impact = (audio :: Audio, material :: &str, intensity :: Float32) => (
+    const impact = (
+        audio :: Audio,
+        material :: &str,
+        intensity :: Float32,
+        position :: Vec3,
+        velocity :: Vec3,
+        spatial :: Bool,
+    ) => (
         const id = "{7a9e38a2-40ab-4f06-bae8-e175f08b6c1f}";
+        let { px, py, pz } = position;
+        let { vx, vy, vz } = velocity;
 
         fmod.event.instance(audio.sys, id)
             |> fmod.event.set_label("material", material)
-            |> fmod.event.set_parameter("intensity", intensity)
+            |> fmod.event.set_param("intensity", intensity)
+            |> fmod.event.set_param("spatial", if spatial then 1 else 0)
+            |> fmod.event.set_3d({ px, py, pz }, { vx, vy, vz })
             |> fmod.event.play;
     );
 );

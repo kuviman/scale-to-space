@@ -8,15 +8,10 @@ use std.rc.Rc;
 
 module:
 
-const MUSIC_VOLUME = 0.5;
-
 const Assets = (
     module:
 
     const t = newtype {
-        .music :: geng.audio.Effect,
-        .music_high :: geng.audio.Effect,
-        .sfx :: Sfx,
         .shaders :: Shaders,
         .textures :: Textures,
         .models :: Models,
@@ -33,7 +28,6 @@ const Assets = (
         .jetpack :: {
             .model :: Model.t,
             .particle :: ugli.Texture,
-            .sfx :: geng.audio.Buffer,
         },
     };
 
@@ -41,18 +35,6 @@ const Assets = (
 
     const Shaders = newtype {
         .model :: ugli.Program,
-    };
-
-    const Sfx = newtype {
-        .deflation :: geng.audio.Buffer,
-        .inflation :: geng.audio.Buffer,
-        .jetpack :: geng.audio.Buffer,
-        .ground :: geng.audio.Buffer,
-        .splash :: geng.audio.Buffer,
-        .win :: geng.audio.Buffer,
-        .collect :: geng.audio.Buffer,
-        .volleyball :: geng.audio.Buffer,
-        .score :: geng.audio.Buffer,
     };
 
     const Textures = newtype {
@@ -77,8 +59,7 @@ const Assets = (
     };
 
     const LevelMaterial = newtype {
-        .name :: &str,
-        .sfx :: geng.audio.Buffer,
+        .name :: String,
         .properties :: collisions.MeshProperties,
         .particle :: ugli.Texture,
     };
@@ -118,10 +99,7 @@ const Assets = (
                             );
                             include_ast json.parse_str(`(&source |> as_str), collisions.MeshProperties)
                         ),
-                        .sfx = geng.audio.Buffer.load(
-                            &format!("\(path)/sfx.wav") |> as_str
-                        ),
-                        .name,
+                        .name = String.from_str(name),
                     })))^
                 );
 
@@ -235,33 +213,6 @@ const Assets = (
     const load = () -> t => (
         let config = load_config();
         let level = Level.load();
-        let music = geng.audio.Buffer.load("assets/music.wav");
-        let music = geng.audio.play_with(
-            &music,
-            {
-                .@"loop" = true,
-                .volume = MUSIC_VOLUME,
-            },
-        );
-        let music_high = geng.audio.Buffer.load("assets/music_high.wav");
-        let music_high = geng.audio.play_with(
-            &music_high,
-            {
-                .@"loop" = true,
-                .volume = 0,
-            },
-        );
-        let sfx = {
-            .deflation = geng.audio.Buffer.load("assets/sfx/deflation.wav"),
-            .inflation = geng.audio.Buffer.load("assets/sfx/inflation.wav"),
-            .jetpack = geng.audio.Buffer.load("assets/sfx/jetpack.wav"),
-            .ground = geng.audio.Buffer.load("assets/sfx/ground.wav"),
-            .splash = geng.audio.Buffer.load("assets/sfx/splash.wav"),
-            .win = geng.audio.Buffer.load("assets/sfx/trumpet.mp3"),
-            .collect = geng.audio.Buffer.load("assets/sfx/collect.wav"),
-            .score = geng.audio.Buffer.load("assets/sfx/score.wav"),
-            .volleyball = geng.audio.Buffer.load("assets/sfx/volleyball.wav"),
-        };
 
         let shaders = {
             .model = geng.load_shader("assets/shaders/model"),
@@ -337,9 +288,6 @@ const Assets = (
 
         {
             .level,
-            .music,
-            .music_high,
-            .sfx,
             .shaders,
             .textures,
             .models,
@@ -350,7 +298,6 @@ const Assets = (
                 .jetpack = {
                     .model = Model.load("assets/powers/jetpack"),
                     .particle = geng.load_texture("assets/powers/jetpack/particle.png", :Nearest),
-                    .sfx = geng.audio.Buffer.load("assets/powers/jetpack/sfx.wav"),
                 },
             },
             .volleyball = Model.load("assets/models/volleyball"),

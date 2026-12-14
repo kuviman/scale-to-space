@@ -6,6 +6,7 @@ const json = import "./json.ks";
 const gltf = import "../gltf/_lib.ks";
 const badcop = import "../net/bindings.ks";
 const collisions = import "./collisions.ks";
+const audio = import "./audio.ks";
 
 const FINISH :: Vec3 = { -120.198761, -1.251943, 147.323959 };
 # TODO IDK why but with const :: Float32 it thinks its Float64???
@@ -23,7 +24,6 @@ use (
         | :Jetpack {
             .active :: Bool,
             .next_particle :: Float32,
-            .sfx :: Option.t[geng.audio.Effect],
         }
         | :BeachballVertical {
             .active :: Bool,
@@ -208,26 +208,6 @@ use (
                 .min = entity^.shell.min_radius,
                 .max = entity^.shell.max_radius,
             );
-            if scale_dir != 0 then (
-                let play = if self^.flate_sfx is :Some { sfx, .dir = cur_dir } then (
-                    if cur_dir != scale_dir then (
-                        geng.audio.Effect.stop(sfx);
-                        true
-                    ) else (
-                        false
-                    )
-                ) else true;
-                if play then (
-                    let volume = if scale_dir > 0 then 1 else (
-                        (entity^.shell.radius - entity^.shell.min_radius) / (entity^.shell.max_radius - entity^.shell.min_radius)
-                    );
-                    let sfx = geng.audio.play_with(
-                        if scale_dir > 0 then &self^.assets.sfx.inflation else &self^.assets.sfx.deflation,
-                        { .volume = volume * 0.3, .@"loop" = false },
-                    );
-                    self^.flate_sfx = :Some { sfx, .dir = scale_dir };
-                );
-            );
 
             let max_angular_velocity = 10;
             let target_angular_velocity = (
@@ -282,20 +262,6 @@ use (
                 )
                 | :Jetpack ref mut jet => (
                     jet^.active = input.use_power;
-                    if jet^.active then (
-                        if jet^.sfx is :None then (
-                            let sfx = geng.audio.play_with(
-                                &self^.assets.powers.jetpack.sfx,
-                                { .volume = 0.6, .@"loop" = false },
-                            );
-                            jet^.sfx = :Some sfx;
-                        );
-                    ) else (
-                        if jet^.sfx is :Some sfx then (
-                            geng.audio.Effect.stop(sfx);
-                            jet^.sfx = :None;
-                        );
-                    );
                 )
                 | :Parachute ref mut par => (
                     par^.active = input.use_power;
@@ -497,8 +463,6 @@ use (
         .other_players :: OrdMap.t[badcop.Id, OtherPlayer],
         .jetpack_enabled :: Bool,
         .cheated :: Bool,
-        .jetpack_sfx :: geng.audio.Effect,
-        .flate_sfx :: Option.t[type { geng.audio.Effect, .dir :: Int32 }],
         .timer :: TimerState,
         .next_physics :: Float32,
         .dragon_scales :: ArrayList.t[DragonScale],
@@ -513,6 +477,7 @@ use (
         .sens :: Float32,
         .power_index :: Int32,
         .control_mode :: ControlMode,
+        .audio :: audio.Audio,
     };
 
     const ControlMode = newtype (
@@ -756,7 +721,7 @@ use (
                 .delta_time,
             ) do (
                 collisions.apply(hard_collision_entity, :None, collision, 1);
-                if level_part^.material^.name == "sand" and score_beachball then (
+                if (&level_part^.material^.name |> as_str) == "sand" and score_beachball then (
                     if self^.beachball.scoring is :CanScore { .last_touched_side } then (
                         self^.beachball.scoring = :WaitingToCrossTheNet { .serving_side = 0 };
                         let side = beachball_side(entity^.position);
@@ -764,7 +729,7 @@ use (
                         badcop.send_beachball_scored(who_scored);
                     );
                 );
-                if level_part^.material^.name == "lava" and entity^.is_player then (
+                if (&level_part^.material^.name |> as_str) == "lava" and entity^.is_player then (
                     self^.dead = true;
                     for (_ :: Int32) in 0..10 do (
                         const rng = () => std.random.gen_range(.min = -0.5, .max = 0.5);
@@ -803,9 +768,13 @@ use (
                         };
                         &mut self^.particles |> ArrayList.push_back(particle);
                     );
-                    geng.audio.play_with(
-                        &level_part^.material^.sfx,
-                        { .volume, .@"loop" = false },
+                    audio.sfx.impact(
+                        self^.audio,
+                        &level_part^.material^.name |> as_str,
+                        volume,
+                        collision.point,
+                        entity^.velocity,
+                        false,
                     );
                 );
             );
@@ -841,10 +810,6 @@ use (
                         .t = 0,
                     };
                     &mut self^.particles |> ArrayList.push_back(particle);
-                );
-                geng.audio.play_with(
-                    &self^.assets.sfx.splash,
-                    { .volume, .@"loop" = false },
                 );
             );
         );
@@ -892,7 +857,6 @@ use (
                     self^.server_meta = meta;
                 )
                 | :BeachballScored { .who } => (
-                    geng.audio.play(&self^.assets.sfx.score);
                 )
                 | :UpdatePlayer { .id, .data } => (
                     let player = &mut self^.other_players
@@ -939,6 +903,9 @@ use (
                     .depth = :None,
                     .normal = :None,
                 };
+
+                let audio = audio.init();
+
                 # @native "glEnable(GL_BLEND)";
                 # @native "glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)";
                 @native "glEnable(GL_CULL_FACE)";
@@ -996,8 +963,6 @@ use (
                     .server_meta = badcop.ServerMeta.default(),
                     .fps_counter = FpsCounter.new(),
                     .cheated = false,
-                    .flate_sfx = :None,
-                    .jetpack_sfx = geng.audio.play_with(&assets.sfx.jetpack, { .volume = 0, .@"loop" = true }),
                     .timer = :WaitForMove,
                     .sens = 1,
                     .next_physics = 0,
@@ -1047,6 +1012,7 @@ use (
                         ugli.VertexBuffer.init(&data)
                     ),
                     .assets,
+                    .audio,
                 }
             ),
             .draw = self => with_return (
@@ -1600,37 +1566,9 @@ use (
                     );
                 );
                 retain(&mut self^.particles, p => p^.t < 1);
-                const MUSIC_FADE_TIME = 5;
-                geng.audio.Effect.set_volume(
-                    self^.assets.music,
-                    (
-                        let target_volume = if self^.player.position.2 < 67 then 1 else 0;
-                        let current_volume = geng.audio.Effect.get_volume(self^.assets.music)
-                        / MUSIC_VOLUME;
-                        let max_delta = min(1, delta_time / MUSIC_FADE_TIME);
-                        current_volume + clamp(
-                            target_volume - current_volume,
-                            .min = -max_delta,
-                            .max = max_delta,
-                        )
-                    )
-                    * MUSIC_VOLUME,
-                );
-                geng.audio.Effect.set_volume(
-                    self^.assets.music_high,
-                    (
-                        let target_volume = if self^.player.position.2 > 74 then 1 else 0;
-                        let current_volume = geng.audio.Effect.get_volume(self^.assets.music_high)
-                        / MUSIC_VOLUME;
-                        let max_delta = min(1, delta_time / MUSIC_FADE_TIME);
-                        current_volume + clamp(
-                            target_volume - current_volume,
-                            .min = -max_delta,
-                            .max = max_delta,
-                        )
-                    )
-                    * MUSIC_VOLUME,
-                );
+
+                audio.update(self^.audio, self^.camera, self^.player.velocity);
+
                 for &mut { .key = _, .value = ref mut o } in &mut self^.other_players |> OrdMap.iter_mut do (
                     OtherPlayer.update(o, delta_time);
                 );
@@ -1638,7 +1576,6 @@ use (
                     for scale in &mut self^.dragon_scales |> ArrayList.iter_mut do (
                         if scale^.collected then continue;
                         if Vec3.length(Vec3.sub(self^.player.position, scale^.position)) < self^.player.shell.radius + 1 then (
-                            geng.audio.play(&self^.assets.sfx.collect);
                             scale^.collected = true;
                             for (_ :: Int32) in 0..10 do (
                                 const rng = () => std.random.gen_range(.min = -1, .max = 1);
@@ -1664,10 +1601,8 @@ use (
                     time^ += delta_time;
                 );
                 handle_mmo(self);
-                geng.audio.Effect.set_volume(self^.jetpack_sfx, if self^.jetpack_enabled then 0.5 else 0);
                 if Vec3.length(Vec3.sub(self^.player.position, FINISH)) < self^.player.shell.radius then (
                     if self^.timer is :Working t then (
-                        geng.audio.play(&self^.assets.sfx.win);
                         badcop.beat_game(Float32_to_Int32(t));
                         self^.timer = :Win t;
                     );
@@ -1813,13 +1748,6 @@ use (
                                 .lerp = 1,
                             }
                         );
-                        let volume = min(abs(result.velocity_along_normal) / player_speed * 4, 1);
-                        if volume > 0.1 then (
-                            geng.audio.play_with(
-                                &self^.assets.sfx.volleyball,
-                                { .volume, .@"loop" = false },
-                            );
-                        );
                         self^.send_beachball_update = true;
                     );
                 );
@@ -1916,7 +1844,6 @@ use (
                             self^.player.power = :Jetpack {
                                 .active = true,
                                 .next_particle = 0,
-                                .sfx = :None,
                             };
                         ) else if self^.power_index == 3 then (
                             self^.player.power = :BeachballVertical { .active = false };

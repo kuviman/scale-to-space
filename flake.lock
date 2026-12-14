@@ -347,11 +347,11 @@
         "tcc-overlay": "tcc-overlay"
       },
       "locked": {
-        "lastModified": 1797220067,
-        "narHash": "sha256-HAA+m8AXC5U6WX1xqcermceDDQmGEofWrcxbX/UWzLM=",
+        "lastModified": 1797234569,
+        "narHash": "sha256-Z828o0iiAzGr0/56j8Ixysi4q54xoq87vK0N3HuQeEA=",
         "owner": "vesdev",
         "repo": "fmod-ks",
-        "rev": "3e0e9f66dea5b665835ac8c6ba8a792f7a3f91b1",
+        "rev": "ad1cf695b5bb0838415cc316c72ad65ade284240",
         "type": "github"
       },
       "original": {
@@ -365,7 +365,9 @@
         "flake-utils": "flake-utils_4",
         "kast": "kast_2",
         "nix-filter": "nix-filter_3",
-        "nixpkgs": "nixpkgs_4",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
         "nixpkgs-25-11": "nixpkgs-25-11_2",
         "tcc-overlay": "tcc-overlay_3"
       },
@@ -412,7 +414,7 @@
       "inputs": {
         "flake-utils": "flake-utils_8",
         "nix-filter": "nix-filter_4",
-        "nixpkgs": "nixpkgs_6",
+        "nixpkgs": "nixpkgs_5",
         "opam-nix": "opam-nix_3",
         "opam-repository": "opam-repository_3",
         "tcc-overlay": "tcc-overlay_4"
@@ -437,7 +439,7 @@
         "flake-utils": "flake-utils_7",
         "kast-bootstrap": "kast-bootstrap",
         "nix-filter": "nix-filter_5",
-        "nixpkgs": "nixpkgs_7",
+        "nixpkgs": "nixpkgs_6",
         "tcc-overlay": "tcc-overlay_5"
       },
       "locked": {
@@ -819,22 +821,6 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1788404924,
-        "narHash": "sha256-lhEhY8X5EgkQ/eg6IFz4cc8jRuSYSvnxx1al7d1dvZ0=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "0968519e14f7aa7d3e9b389682bd74d2b51c8ce8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_5": {
-      "locked": {
         "lastModified": 1793110635,
         "narHash": "sha256-yXRSdZdZZqccEL+j11lc1gFG1f7V5j8N7oPBTHwf7n4=",
         "rev": "31ecbaca1bdefa45dffc409f0250bd8039ea0010",
@@ -847,7 +833,7 @@
         "type": "indirect"
       }
     },
-    "nixpkgs_6": {
+    "nixpkgs_5": {
       "locked": {
         "lastModified": 1770015011,
         "narHash": "sha256-7vUo0qWCl/rip+fzr6lcMlz9I0tN/8m7d5Bla/rS2kk=",
@@ -863,7 +849,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_7": {
+    "nixpkgs_6": {
       "locked": {
         "lastModified": 1775036866,
         "narHash": "sha256-ZojAnPuCdy657PbTq5V0Y+AHKhZAIwSIT2cb8UgAz/U=",
@@ -879,13 +865,13 @@
         "type": "github"
       }
     },
-    "nixpkgs_8": {
+    "nixpkgs_7": {
       "locked": {
-        "lastModified": 1788404924,
-        "narHash": "sha256-lhEhY8X5EgkQ/eg6IFz4cc8jRuSYSvnxx1al7d1dvZ0=",
+        "lastModified": 1796840808,
+        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "0968519e14f7aa7d3e9b389682bd74d2b51c8ce8",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
         "type": "github"
       },
       "original": {
@@ -1166,7 +1152,7 @@
         "geng": "geng",
         "kast-lsp": "kast-lsp",
         "nix-filter": "nix-filter_6",
-        "nixpkgs": "nixpkgs_8",
+        "nixpkgs": "nixpkgs_7",
         "nixpkgs-25-11": "nixpkgs-25-11_3",
         "tcc-overlay": "tcc-overlay_6"
       }
@@ -1396,7 +1382,7 @@
     "tcc-overlay_3": {
       "inputs": {
         "flake-parts": "flake-parts_4",
-        "nixpkgs": "nixpkgs_5"
+        "nixpkgs": "nixpkgs_4"
       },
       "locked": {
         "lastModified": 1794818923,
