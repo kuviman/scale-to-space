@@ -11,6 +11,8 @@
     nix-filter.url = "github:numtide/nix-filter";
     tcc-overlay.url = "github:vesdev/tcc-overlay/7d80aa0898c8c78536fb13881b29abd751644d30";
     tcc-overlay.inputs.nixpkgs.follows = "nixpkgs";
+    fmod-ks.url = "github:vesdev/fmod-ks";
+    fmod-ks.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = inputs:
@@ -22,6 +24,7 @@
         pkgs-25-11 = import inputs.nixpkgs-25-11 { inherit system; };
         pkgs = import inputs.nixpkgs { inherit system overlays; };
         geng = inputs.geng.packages.${system}.geng;
+        fmod-ks = inputs.fmod-ks.packages.${system};
         emscripten = pkgs-25-11.emscripten;
         sdl3-win = with pkgs.pkgsCross.mingwW64;
           sdl3.overrideAttrs
@@ -158,7 +161,17 @@
                 xhost
                 clang-tools
                 renderdoc
+                fmod-ks.get-fmod
+                fmod-ks.default.runtimeLibs
               ];
+
+              # TODO: put is this in justfile probs?
+              shellHook = ''
+                export FMOD_SDK="''${FMOD_SDK:-$PWD/fmod/linux}"
+                export CFLAGS="$CFLAGS ${pkgs.lib.concatStringsSep " " (fmod-ks.default.cflags { sdk = "$FMOD_SDK"; })}"
+              '';
+
+              FMOD_KS_PATH = "${fmod-ks.default}";
               inherit SERVER_ADDRESS;
             };
       });
