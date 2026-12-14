@@ -17,10 +17,13 @@ const init = () -> Audio => (
     sys |> fmod.bank.load("assets/banks/Desktop/Master.bank");
     sys |> fmod.bank.load("assets/banks/Desktop/Master.strings.bank");
 
+    # pitch snapshot
+    sys |> fmod.event.instance("{0a3e5374-75a0-4660-aaf8-1a6220daac10}") |> fmod.event.start;
+
     { .sys }
 );
 
-const update = (audio :: Audio, camera :: geng.Camera, velocity :: Vec3) => (
+const update = (audio :: Audio, camera :: geng.Camera, velocity :: Vec3, time_scale :: Float32) => (
     let rotation = Mat4.rotate_z(Angle.sub(camera.rotation, Angle.from_degrees(90)))
         |> Mat4.mul_mat(Mat4.rotate_x(Angle.sub(Angle.from_degrees(90), camera.attack)));
 
@@ -40,6 +43,7 @@ const update = (audio :: Audio, camera :: geng.Camera, velocity :: Vec3) => (
         { ux, uy, uz }, # up
     );
 
+    fmod.system.set_param(audio.sys, "time_scale", time_scale);
     fmod.system.update(audio.sys)
 );
 

@@ -347,11 +347,11 @@
         "tcc-overlay": "tcc-overlay"
       },
       "locked": {
-        "lastModified": 1797234569,
-        "narHash": "sha256-Z828o0iiAzGr0/56j8Ixysi4q54xoq87vK0N3HuQeEA=",
+        "lastModified": 1797255966,
+        "narHash": "sha256-ldptEwqEPsITwbyBO0FnggKUR6WR911TXhCBQmjPsdY=",
         "owner": "vesdev",
         "repo": "fmod-ks",
-        "rev": "ad1cf695b5bb0838415cc316c72ad65ade284240",
+        "rev": "e60248f591aa694fcb5c845150238beb1c6d5a5c",
         "type": "github"
       },
       "original": {

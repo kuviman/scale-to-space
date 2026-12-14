@@ -1515,13 +1515,15 @@ use (
                 self^.player.shell.min_radius = self^.assets.config.player.shell.min_radius;
                 self^.player.shell.max_radius = self^.assets.config.player.shell.max_radius;
 
-                let mut delta_time = min(delta_time, 0.050);
-                delta_time *= self^.assets.config.time_scale;
+                let mut time_scale = self^.assets.config.time_scale;
                 if self^.player.power is :TimeScale ref power then (
                     if power^.active then (
-                        delta_time *= (@current Assets.Ctx)^.config.time_scale_power;
+                        time_scale *= (@current Assets.Ctx)^.config.time_scale_power;
                     );
                 );
+
+                let delta_time = min(delta_time, 0.050) * time_scale;
+
                 self^.next_fire_particle -= delta_time;
                 if self^.next_fire_particle < 0 then (
                     self^.next_fire_particle = 1 / 5;
@@ -1567,7 +1569,7 @@ use (
                 );
                 retain(&mut self^.particles, p => p^.t < 1);
 
-                audio.update(self^.audio, self^.camera, self^.player.velocity);
+                audio.update(self^.audio, self^.camera, self^.player.velocity, time_scale);
 
                 for &mut { .key = _, .value = ref mut o } in &mut self^.other_players |> OrdMap.iter_mut do (
                     OtherPlayer.update(o, delta_time);

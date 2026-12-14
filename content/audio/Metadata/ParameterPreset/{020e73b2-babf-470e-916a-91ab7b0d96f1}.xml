@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="ParameterPreset" id="{020e73b2-babf-470e-916a-91ab7b0d96f1}">
+		<property name="name">
+			<value>time_scale</value>
+		</property>
+		<relationship name="folder">
+			<destination>{a00331fe-8b54-4cf7-b0d5-4f428b1e8c1b}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{bfa462fe-846a-4833-baf0-8c4d0bb46f9a}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{bfa462fe-846a-4833-baf0-8c4d0bb46f9a}">
+		<property name="maximum">
+			<value>2</value>
+		</property>
+		<property name="isGlobal">
+			<value>true</value>
+		</property>
+		<property name="initialValue">
+			<value>1</value>
+		</property>
+		<property name="isExposedRecursively">
+			<value>false</value>
+		</property>
+	</object>
+</objects>
