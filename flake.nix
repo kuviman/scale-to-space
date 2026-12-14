@@ -97,16 +97,6 @@
                 ];
                 buildInputs = [ sdl3-win libpng ];
               }))
-            (sdl3-mixer.overrideAttrs {
-              meta.platforms = [ "x86_64-windows" ];
-              buildInputs = [ sdl3-win libogg ];
-              propagatedBuildInputs = [ ];
-              postPatch = null;
-              cmakeFlags = [
-                # "-DBUILD_SHARED_LIBS=OFF"
-                "-DSDLMIXER_OPUS=OFF"
-              ];
-            })
           ];
         };
         game-win = with pkgs.pkgsCross.mingwW64; stdenv.mkDerivation (windows-dep-attrs // {

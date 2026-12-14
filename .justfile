@@ -4,7 +4,7 @@ default:
 build-windows-do source:
     $CC \
         -lkernel32 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lversion -luuid -ladvapi32 -lsetupapi -lshell32 -lhid -lmincore \
-        -lm -lSDL3 -lSDL3_image -lSDL3_mixer -lbacktrace -lpthread \
+        -lm -lSDL3 -lSDL3_image -lbacktrace -lpthread \
         -lglew32 -lglu32 -lopengl32 \
         -I${KAST_PATH}/c-runtime/include \
         ${KAST_PATH}/c-runtime/src/*.c \
@@ -13,7 +13,7 @@ build-windows-do source:
         -o target/compiled/main.exe \
         -I. \
         -lkernel32 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lversion -luuid -ladvapi32 -lsetupapi -lshell32 -lhid -lmincore \
-        -lm -lSDL3 -lSDL3_image -lSDL3_mixer -lbacktrace -lpthread \
+        -lm -lSDL3 -lSDL3_image -lbacktrace -lpthread \
         -lglew32 -lglu32 -lopengl32 \
         -Wfatal-errors \
         -g -O3
