@@ -51,23 +51,44 @@ const update = (audio :: Audio, camera :: geng.Camera, velocity :: Vec3, time_sc
 const sfx = (
     module:
 
-    const impact = (
-        audio :: Audio,
-        material :: &str,
-        intensity :: Float32,
-        position :: Vec3,
-        velocity :: Vec3,
-        spatial :: Bool,
-    ) => (
-        const id = "{7a9e38a2-40ab-4f06-bae8-e175f08b6c1f}";
-        let { px, py, pz } = position;
-        let { vx, vy, vz } = velocity;
+    const player = (
+        module:  
 
-        fmod.event.instance(audio.sys, id)
-            |> fmod.event.set_label("material", material)
-            |> fmod.event.set_param("intensity", intensity)
-            |> fmod.event.set_param("spatial", if spatial then 1 else 0)
-            |> fmod.event.set_3d({ px, py, pz }, { vx, vy, vz })
-            |> fmod.event.play;
+        const scale = (
+            audio :: Audio,
+            dir :: Float32,
+        ) -> fmod.event.EventInstance => (
+            const id = "{0af94c7d-c56b-47ff-b31b-d5011144a6ff}";
+
+            let instance = fmod.event.instance(audio.sys, id)
+                |> fmod.event.set_param("scale_dir", dir)
+                |> fmod.event.start;
+            fmod.event.release(instance);
+            instance
+        );
+    );
+
+    const world = (
+        module:
+        
+        const impact = (
+            audio :: Audio,
+            material :: &str,
+            intensity :: Float32,
+            position :: Vec3,
+            velocity :: Vec3,
+            spatial :: Bool,
+        ) => (
+            const id = "{7a9e38a2-40ab-4f06-bae8-e175f08b6c1f}";
+            let { px, py, pz } = position;
+            let { vx, vy, vz } = velocity;
+
+            fmod.event.instance(audio.sys, id)
+                |> fmod.event.set_label("material", material)
+                |> fmod.event.set_param("intensity", intensity)
+                |> fmod.event.set_param("spatial", if spatial then 1 else 0)
+                |> fmod.event.set_3d({ px, py, pz }, { vx, vy, vz })
+                |> fmod.event.play;
+        );
     );
 );

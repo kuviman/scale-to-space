@@ -208,6 +208,14 @@ use (
                 .min = entity^.shell.min_radius,
                 .max = entity^.shell.max_radius,
             );
+            let cur_dir = if self^.scale_sfx is :Some { .dir, ... } then dir else 0;
+            if scale_dir != 0 and scale_dir != cur_dir then (
+                if self^.scale_sfx is :Some { sfx, ... } then (
+                    if not fmod.event.is_stopped(sfx) then fmod.event.stop(sfx, :Immediate);
+                );
+                let sfx = audio.sfx.player.scale(self^.audio, if scale_dir > 0 then 0 else 1);
+                self^.scale_sfx = :Some { sfx, .dir = scale_dir };
+            );
 
             let max_angular_velocity = 10;
             let target_angular_velocity = (
@@ -463,6 +471,7 @@ use (
         .other_players :: OrdMap.t[badcop.Id, OtherPlayer],
         .jetpack_enabled :: Bool,
         .cheated :: Bool,
+        .scale_sfx :: Option.t[type { fmod.event.EventInstance, .dir :: Int32 }],
         .timer :: TimerState,
         .next_physics :: Float32,
         .dragon_scales :: ArrayList.t[DragonScale],
@@ -768,7 +777,7 @@ use (
                         };
                         &mut self^.particles |> ArrayList.push_back(particle);
                     );
-                    audio.sfx.impact(
+                    audio.sfx.world.impact(
                         self^.audio,
                         &level_part^.material^.name |> as_str,
                         volume,
@@ -963,6 +972,7 @@ use (
                     .server_meta = badcop.ServerMeta.default(),
                     .fps_counter = FpsCounter.new(),
                     .cheated = false,
+                    .scale_sfx = :None,
                     .timer = :WaitForMove,
                     .sens = 1,
                     .next_physics = 0,
