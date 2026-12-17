@@ -4,7 +4,6 @@ RUN apt update && apt install -y \
     libbacktrace-dev \
     libunwind-dev \
     libsdl3-dev \
-    libsdl3-mixer-dev \
     libsdl3-image-dev \
     libgl-dev \
     libglew-dev \

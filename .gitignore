@@ -8,3 +8,4 @@ perf*
 *.mtl
 *.blend[0-9]*
 *.blend~
+/fmod/

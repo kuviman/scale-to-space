@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{f0cd0dfb-6d87-40f6-ae88-f4d11726e289}">
+		<property name="assetPath">
+			<value>level/materials/paint/sfx.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.100000000000001</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>0.24380952380952381</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{ab19bb8c-64b0-490c-90b7-0745a9710db3}</destination>
+		</relationship>
+	</object>
+</objects>

@@ -1,11 +1,24 @@
 # use (import "env://GENG_PATH/src/_lib.ks").*;
 const deps = (
-    const geng_lib_path = (
-        let geng_path = std.sys.get_env("GENG_PATH")
-            |> Option.unwrap();
-        format!("file://\(geng_path)/src/_lib.ks")
+    module:
+
+    use (
+        const geng_lib_path = (
+            let geng_path = std.sys.get_env("GENG_PATH")
+                |> Option.unwrap();
+            format!("file://\(geng_path)/src/_lib.ks")
+        );
+        import (&geng_lib_path |> as_str)
+    ).*;
+
+    const fmod = (
+        const fmod_lib_path = (
+            let fmod_ks_path = std.sys.get_env("FMOD_KS_PATH")
+                |> Option.unwrap();
+            format!("file://\(fmod_ks_path)/src/_lib.ks")
+        );
+        import (&fmod_lib_path |> as_str)
     );
-    import (&geng_lib_path |> as_str)
 );
 
 module:

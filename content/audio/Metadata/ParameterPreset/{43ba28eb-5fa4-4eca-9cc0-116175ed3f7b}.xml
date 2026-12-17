@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="ParameterPreset" id="{43ba28eb-5fa4-4eca-9cc0-116175ed3f7b}">
+		<property name="name">
+			<value>scale_dir</value>
+		</property>
+		<relationship name="folder">
+			<destination>{23289bd9-ecc6-465b-9433-a0e4265c17aa}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{23eb85c7-66a6-4811-822d-874413023c25}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{23eb85c7-66a6-4811-822d-874413023c25}">
+		<property name="parameterType">
+			<value>1</value>
+		</property>
+		<property name="maximum">
+			<value>2</value>
+		</property>
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

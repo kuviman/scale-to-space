@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="ParameterPreset" id="{1fb049b8-b8ac-4001-b19d-fd60a0de203a}">
+		<property name="name">
+			<value>material</value>
+		</property>
+		<relationship name="folder">
+			<destination>{5ee48e60-5f2f-4d27-8002-d1dda7e3d054}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{093aab17-fd6a-41a6-a574-39e55310e1e7}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{093aab17-fd6a-41a6-a574-39e55310e1e7}">
+		<property name="parameterType">
+			<value>2</value>
+		</property>
+		<property name="maximum">
+			<value>16</value>
+		</property>
+		<property name="enumerationLabels">
+			<value>brick</value>
+			<value>grass</value>
+			<value>ice</value>
+			<value>lava</value>
+			<value>logs</value>
+			<value>metal</value>
+			<value>mushroom</value>
+			<value>net</value>
+			<value>paint</value>
+			<value>road</value>
+			<value>rock</value>
+			<value>rocket</value>
+			<value>sail</value>
+			<value>sand</value>
+			<value>trampoline</value>
+			<value>wood</value>
+		</property>
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

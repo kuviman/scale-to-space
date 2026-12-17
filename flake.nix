@@ -6,11 +6,14 @@
     nixpkgs-25-11.url = "github:NixOS/nixpkgs/nixos-25.11";
     kast-lsp.url = "git+https://github.com/kast-lang/kast?ref=self-host&submodules=1";
     geng.url = "git+https://github.com/kast-lang/geng?submodules=1";
+    geng.inputs.nixpkgs.follows = "nixpkgs";
     # geng.url = "git+file:///home/kuviman/projects/kast-lang/geng?submodules=1";
     flake-utils.url = "github:numtide/flake-utils";
     nix-filter.url = "github:numtide/nix-filter";
     tcc-overlay.url = "github:vesdev/tcc-overlay/7d80aa0898c8c78536fb13881b29abd751644d30";
     tcc-overlay.inputs.nixpkgs.follows = "nixpkgs";
+    fmod-ks.url = "github:vesdev/fmod-ks";
+    fmod-ks.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = inputs:
@@ -22,6 +25,7 @@
         pkgs-25-11 = import inputs.nixpkgs-25-11 { inherit system; };
         pkgs = import inputs.nixpkgs { inherit system overlays; };
         geng = inputs.geng.packages.${system}.geng;
+        fmod-ks = inputs.fmod-ks.packages.${system};
         emscripten = pkgs-25-11.emscripten;
         sdl3-win = with pkgs.pkgsCross.mingwW64;
           sdl3.overrideAttrs
@@ -94,16 +98,6 @@
                 ];
                 buildInputs = [ sdl3-win libpng ];
               }))
-            (sdl3-mixer.overrideAttrs {
-              meta.platforms = [ "x86_64-windows" ];
-              buildInputs = [ sdl3-win libogg ];
-              propagatedBuildInputs = [ ];
-              postPatch = null;
-              cmakeFlags = [
-                # "-DBUILD_SHARED_LIBS=OFF"
-                "-DSDLMIXER_OPUS=OFF"
-              ];
-            })
           ];
         };
         game-win = with pkgs.pkgsCross.mingwW64; stdenv.mkDerivation (windows-dep-attrs // {
@@ -158,7 +152,18 @@
                 xhost
                 clang-tools
                 renderdoc
+                fmod-ks.get-fmod
+                fmod-ks.default.runtimeLibs
               ];
+
+              # TODO: put is this in justfile probs?
+              shellHook = ''
+                export FMOD_SDK="''${FMOD_SDK:-$PWD/fmod/linux}"
+                export CFLAGS="$CFLAGS ${pkgs.lib.concatStringsSep " " (fmod-ks.default.cflags { sdk = "$FMOD_SDK"; })}"
+              '';
+
+              FMOD_KS_PATH = "${fmod-ks.default}";
+              LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath fmod-ks.default.runtimeLibs;
               inherit SERVER_ADDRESS;
             };
       });
