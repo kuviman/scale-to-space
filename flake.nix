@@ -52,6 +52,7 @@
           nativeBuildInputs = [ geng ];
           buildPhase = ''
             export SERVER_ADDRESS="${SERVER_ADDRESS}"
+            export FMOD_KS_PATH="${fmod-ks.default}"
             geng transpile-to-c
           '';
           installPhase = ''
@@ -98,6 +99,16 @@
                 ];
                 buildInputs = [ sdl3-win libpng ];
               }))
+            (sdl3-mixer.overrideAttrs {
+              meta.platforms = [ "x86_64-windows" ];
+              buildInputs = [ sdl3-win libogg ];
+              propagatedBuildInputs = [ ];
+              postPatch = null;
+              cmakeFlags = [
+                # "-DBUILD_SHARED_LIBS=OFF"
+                "-DSDLMIXER_OPUS=OFF"
+              ];
+            })
           ];
         };
         game-win = with pkgs.pkgsCross.mingwW64; stdenv.mkDerivation (windows-dep-attrs // {
@@ -111,6 +122,7 @@
               "assets"
             ];
           };
+          FMOD_SDK = fmod-ks.default.sdk.windows;
           buildPhase = ''
             mkdir -p target/compiled
             geng exec just build-windows-do ${game-c-source}/main.c
@@ -119,6 +131,7 @@
             set -e
             mkdir -p $out/bin
             cp target/compiled/main.exe $out/bin/ScaleToSpace.exe
+            cp $FMOD_SDK/api/*/lib/x64/*.dll $out/bin/
             cp -r assets $out/bin/
             cp -r ${geng}/assets $out/bin/assets/geng
           '';
@@ -156,10 +169,8 @@
                 fmod-ks.default.runtimeLibs
               ];
 
-              # TODO: put is this in justfile probs?
               shellHook = ''
-                export FMOD_SDK="''${FMOD_SDK:-$PWD/fmod/linux}"
-                export CFLAGS="$CFLAGS ${pkgs.lib.concatStringsSep " " (fmod-ks.default.cflags { sdk = "$FMOD_SDK"; })}"
+                export CFLAGS="$CFLAGS ${pkgs.lib.concatStringsSep " " (fmod-ks.default.cflags { sdk = "$PWD/fmod/linux"; })}"
               '';
 
               FMOD_KS_PATH = "${fmod-ks.default}";
